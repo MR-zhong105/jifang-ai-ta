@@ -45,7 +45,7 @@ node server.js        # → 已启动: http://localhost:3100
 New-NetFirewallRule -DisplayName "JifangAI-TA-3100" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 3100 -Profile Any
 ```
 
-学生机浏览器打开 `http://教师机IP:3100`。内置账号：教师 `teacher001`，学生 `s01~s40`，初始密码 `123456`（**部署完立即改**，命令见部署手册第 7 步）。内置 3 个示范任务（Hello / 偶数求和 / 素数判断）。
+学生机浏览器打开 `http://教师机IP:3100`。内置账号：教师 `teacher001`，学生 `s01~s40`，初始密码 `123456`（**部署完立即改**，命令见部署手册第 7 步）。内置 9 个示范任务（3 个热身 + 6 个趣味任务：火箭倒计时、星星金字塔、九九乘法表、口算出题器、恺撒密码、ASCII 小猫）。
 
 详细文档：[使用说明.md](使用说明.md) · [部署命令手册](skill/references/deployment-commands.md) · [排障手册](skill/references/troubleshooting.md) · [AI 接入](skill/references/ai-config.md)
 
