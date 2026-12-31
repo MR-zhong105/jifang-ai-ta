@@ -63,7 +63,7 @@ const FUN_TASKS = [
     description: '打印 1~3 的乘法口诀，共 3 行。格式要求：乘号用小写字母 x，同一行的乘式之间用一个空格分隔。',
     starter_code: '# 双重循环：外层管行，内层管列\n',
     tests: JSON.stringify([{ name: '前三行格式完全一致', expect: '1x1=1\n1x2=2 2x2=4\n1x3=3 2x3=6 3x3=9' }]),
-    hint: '内层 print 里加 end=" " 让它不换行，一行结束后单独 print() 换行'
+    hint: '先把一行里每个乘式拼进列表 row，最后 print(" ".join(row)) 一次打出整行——直接用 end=" " 会在行尾多一个空格判不过'
   },
   {
     title: '趣味：口算出题器（考同桌版）',
@@ -121,13 +121,12 @@ function seed() {
   );
   insertTask.run(
     '进阶：判断素数',
-    '输入一个正整数 n（程序里直接写在变量里），判断它是不是素数，是则打印"是素数"，否则打印"不是素数"',
-    'n = 17\n# 判断 n 是否为素数\n',
+    '程序里写好两个数 17 和 18，用循环依次判断每个数是不是素数：是素数打印"是素数"，不是打印"不是素数"，各占一行。',
+    'nums = (17, 18)\n# 依次判断每个数是否为素数\n',
     JSON.stringify([
-      { name: 'n=17 判断为素数', expect: '是素数' },
-      { name: 'n=18 改为 18 后判断不是素数', expect: '不是素数' }
+      { name: '17 是素数、18 不是素数（各一行）', expect: '是素数\n不是素数' }
     ]),
-    '只需要检查 2 到 n-1（或 sqrt(n)）能不能整除'
+    '先假设是素数，再用循环找因数：只要发现 n % i == 0 就不是素数，break 跳出'
   );
   console.log('[db] 已写入种子数据：1 个教师 + 40 个学生 + 3 个任务');
 }
@@ -148,5 +147,24 @@ function ensureFunTasks() {
   if (added) console.log(`[db] 已补齐趣味任务 ${added} 个`);
 }
 ensureFunTasks();
+
+// 启动时把种子任务同步到最新定义（仅覆盖系统内置任务，不动教师自建任务）
+function syncSeedTasks() {
+  const update = db.prepare('UPDATE tasks SET description=?, starter_code=?, tests=?, hint=? WHERE title=?');
+  const rows = [
+    ['进阶：判断素数',
+      '程序里写好两个数 17 和 18，用循环依次判断每个数是不是素数：是素数打印"是素数"，不是打印"不是素数"，各占一行。',
+      'nums = (17, 18)\n# 依次判断每个数是否为素数\n',
+      JSON.stringify([{ name: '17 是素数、18 不是素数（各一行）', expect: '是素数\n不是素数' }]),
+      '先假设是素数，再用循环找因数：只要发现 n % i == 0 就不是素数，break 跳出'],
+    ['趣味：九九乘法表（前三行）',
+      '打印 1~3 的乘法口诀，共 3 行。格式要求：乘号用小写字母 x，同一行的乘式之间用一个空格分隔。',
+      '# 双重循环：外层管行，内层管列\n',
+      JSON.stringify([{ name: '前三行格式完全一致', expect: '1x1=1\n1x2=2 2x2=4\n1x3=3 2x3=6 3x3=9' }]),
+      '先把一行里每个乘式拼进列表 row，最后 print(" ".join(row)) 一次打出整行——直接用 end=" " 会在行尾多一个空格判不过']
+  ];
+  for (const r of rows) update.run(r[1], r[2], r[3], r[4], r[0]);
+}
+syncSeedTasks();
 
 module.exports = db;

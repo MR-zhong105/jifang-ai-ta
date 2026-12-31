@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>任务详解手册 · 机房 AI 助教（教师专用）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #f0f4f8; color: #1a2733; line-height: 1.7; padding: 24px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  h1 { font-size: 22px; }
+  .warn { background: #fff3cd; border: 1px solid #ffe08a; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 10px 0 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 20px 24px; margin-bottom: 22px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { font-size: 18px; margin-bottom: 4px; }
+  .meta { font-size: 12px; color: #5a6b7d; margin-bottom: 12px; }
+  .meta span { background: #eef3f8; border-radius: 4px; padding: 2px 8px; margin-right: 6px; }
+  h3 { font-size: 14px; color: #0b5aa5; margin: 14px 0 6px; }
+  pre { background: #1e2530; color: #dce6f0; border-radius: 8px; padding: 12px 14px; font-size: 13px; overflow-x: auto; white-space: pre-wrap; font-family: Consolas, monospace; margin: 6px 0; }
+  pre.light { background: #f4f7fa; color: #1a2733; border: 1px solid #dde6ee; }
+  ul, ol { padding-left: 20px; font-size: 13.5px; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+  th, td { border: 1px solid #d6e0ea; padding: 6px 10px; text-align: left; }
+  th { background: #eef3f8; }
+  .ans { border-left: 4px solid #c62828; padding-left: 10px; }
+  .btn { background: #0b5aa5; color: #fff; border: none; border-radius: 6px; padding: 8px 16px; cursor: pointer; font-size: 13px; }
+  @media print { .noprint { display: none; } body { background: #fff; } .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🐧 任务详解手册（9 个内置任务逐个讲）</h1>
+  <button class="btn noprint" onclick="window.print()">🖨 打印</button>
+</header>
+<div class="warn">⚠️ 本页含<strong>参考答案</strong>，仅教师使用，<strong>不要投屏、不要发给学生</strong>。所有参考答案均已实际提交判分验证通过（2026-12-31）。</div>
+
+<div class="card">
+<h2>0. 判分规则（先看这个，才明白学生为什么被判错）</h2>
+<ul>
+  <li>系统把你教师机上的 Python 拿来<strong>真跑学生的代码</strong>，把程序输出和「期望输出」<strong>整段严格比对</strong>：多一个字、少一个字、行尾多一个空格都算错。</li>
+  <li>所以布置任务时，「期望输出」必须和题目要求的打印内容<strong>一字不差</strong>。</li>
+  <li>程序报错（红色字）、超时 5 秒（死循环）也会被判错，并把错误原因展示给学生。</li>
+  <li>测试点答案不下发学生机——学生提交前看不到，防抄答案。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>任务 1｜热身：输出 Hello, Python!</h2>
+<div class="meta"><span>难度 ★</span><span>建议用时 3 分钟</span><span>考察点：print 用法、字符串</span></div>
+<h3>题面（学生看到的）</h3>
+<p style="font-size:13.5px">让程序打印一行 Hello, Python!（注意逗号后有一个空格）</p>
+<h3>正确输出（就一行）</h3>
+<pre class="light">Hello, Python!</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>学生机浏览器打开 <code>http://教师机IP:3100</code>，用账号 s01~s40 登录（密码 123456）</li>
+  <li>任务列表点开本任务，在代码框输入 <code>print("Hello, Python!")</code></li>
+  <li>点「▶ 运行」，下方黑框里看到 Hello, Python! 就说明对了</li>
+  <li>点「提交给老师」，几秒后收到 AI 点评和通过结果</li>
+</ol>
+<h3>卡壳时怎么提示（梯度给提示，别直接给答案）</h3>
+<ul>
+  <li>第 1 级：用 print() 函数，括号里放想打印的内容</li>
+  <li>第 2 级：文字要放进引号里，<code>print("...")</code></li>
+  <li>第 3 级：逗号后有一个空格，照着题面一个字符一个字符核对</li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>print("Hello, Python!")</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>逗号后没空格 → 提醒「对照题面逐字符检查」</li>
+  <li>引号用成中文引号"" → 提醒代码里的符号都是英文半角</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>任务 2｜基础：求 1~100 的所有偶数之和</h2>
+<div class="meta"><span>难度 ★★</span><span>建议用时 10 分钟</span><span>考察点：循环、累加器、range 步长</span></div>
+<h3>题面</h3>
+<p style="font-size:13.5px">用循环或公式计算 2+4+6+...+100 的结果并打印</p>
+<h3>正确输出</h3>
+<pre class="light">2550</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>起始代码已给出 <code>total = 0</code>，在下面补全循环</li>
+  <li>核心思路：一个变量当「账本」，每遇到一个偶数就加进去，循环结束后打印账本</li>
+  <li>运行后看到 2550 即可提交</li>
+</ol>
+<h3>卡壳时怎么提示</h3>
+<ul>
+  <li>第 1 级：<code>range(2, 101, 2)</code> 可以取出所有偶数</li>
+  <li>第 2 级：循环体里写 <code>total += i</code>（等价于 total = total + i）</li>
+  <li>第 3 级：print(total) 必须写在 for 循环<strong>外面</strong>，写里面会打印 50 行</li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>total = 0
+for i in range(2, 101, 2):
+    total += i
+print(total)</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>range(2, 100, 2) → 算出 2450（漏了 100），正好用来讲「区间左闭右开」</li>
+  <li>print 写进循环里 → 输出 50 行，判分器整段比对直接判错</li>
+  <li>数学好的学生可能用公式 (2+100)×50÷2，值得表扬并对比两种思路</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>任务 3｜进阶：判断素数（2026-12-31 已重做）</h2>
+<div class="meta"><span>难度 ★★★</span><span>建议用时 15 分钟</span><span>考察点：双重逻辑、标志变量、break</span></div>
+<h3>题面</h3>
+<p style="font-size:13.5px">程序里写好两个数 17 和 18，用循环依次判断每个数是不是素数：是素数打印"是素数"，不是打印"不是素数"，各占一行。</p>
+<h3>正确输出</h3>
+<pre class="light">是素数
+不是素数</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>起始代码给出 <code>nums = (17, 18)</code>，用 for 循环挨个取出判断</li>
+  <li>素数 = 只能被 1 和自己整除：拿 2 到 n-1 挨个试除，除得尽就不是素数</li>
+  <li>用一个「标志变量」记住结论，循环结束后按标志打印对应文字</li>
+</ol>
+<h3>卡壳时怎么提示</h3>
+<ul>
+  <li>第 1 级：先假设是素数，一旦发现 n % i == 0 就改成"不是"，并 break 跳出</li>
+  <li>第 2 级：<code>is_p = True</code> 开头，循环里 <code>if n % i == 0: is_p = False; break</code></li>
+  <li>第 3 级：打印也要分情况 <code>if is_p: print("是素数") else: print("不是素数")</code></li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>nums = (17, 18)
+for n in nums:
+    is_p = n >= 2
+    for i in range(2, n):
+        if n % i == 0:
+            is_p = False
+            break
+    print("是素数" if is_p else "不是素数")</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>忘写 break → 程序结果仍对但做了无用功，正好讲效率</li>
+  <li>判断结果 print 写进内层循环 → 每个因数都打一行，输出爆炸</li>
+  <li>「标志变量」是计算思维里"抽象"的典型例子，讲评稿重点讲它</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>任务 4｜趣味：火箭发射倒计时 🚀</h2>
+<div class="meta"><span>难度 ★</span><span>建议用时 5 分钟</span><span>考察点：range 倒序、循环与循环外</span></div>
+<h3>题面</h3>
+<p style="font-size:13.5px">用循环让火箭倒计时发射：从 10 打印到 1（每行一个数字），最后单独打印一行：发射！</p>
+<h3>正确输出</h3>
+<pre class="light">10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+发射！</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>提示代码已给出 <code>range(10, 0, -1)</code>——第三个参数 -1 表示倒着数</li>
+  <li>循环里只负责打印 10 到 1，"发射！"写在循环外面</li>
+  <li>运行看到倒计时 + 发射！就提交</li>
+</ol>
+<h3>卡壳时怎么提示</h3>
+<ul>
+  <li>第 1 级：发射！写在 for 循环外面，不要放进循环里</li>
+  <li>第 2 级：放进循环里的后果是发射 10 次，让学生自己跑一遍看笑话再改</li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>for i in range(10, 0, -1):
+    print(i)
+print("发射！")</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>range(10, 1, -1) → 只数到 2，讲「结束值取不到」</li>
+  <li>print("发射！") 缩进进循环 → 发射 10 次，课堂效果最好的一类错误</li>
+</ul>
+<h3>扩展玩法</h3>
+<ul><li>让火箭从任意秒数倒数（把 10 换成 input 输入）；加 time.sleep(1) 变成真倒计时（本地运行体验更爽）</li></ul>
+</div>
+
+<div class="card">
+<h2>任务 5｜趣味：星星金字塔 ⭐</h2>
+<div class="meta"><span>难度 ★★</span><span>建议用时 10 分钟</span><span>考察点：字符串乘法、找规律</span></div>
+<h3>题面</h3>
+<p style="font-size:13.5px">打印 5 行星星金字塔：第 1 行 1 颗星，往下每行多 2 颗，整体居中（像金字塔）。</p>
+<h3>正确输出</h3>
+<pre class="light">    *
+   ***
+  *****
+ *******
+*********</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>先带学生数规律：第 i 行有几个空格（5-i 个）、几颗星（2i-1 个）</li>
+  <li>字符串乘数字 = 重复：<code>" " * 4</code> 就是 4 个空格</li>
+  <li>用 + 把空格和星星拼起来一次打印</li>
+</ol>
+<h3>卡壳时怎么提示</h3>
+<ul>
+  <li>第 1 级：第 i 行：空格 5-i 个，星星 2*i-1 个</li>
+  <li>第 2 级：<code>print(" "*(5-i) + "*"*(2*i-1))</code></li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>for i in range(1, 6):
+    print(" " * (5 - i) + "*" * (2 * i - 1))</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>range(5) 从 0 开始 → 第 0 行空格 5 个星星 -1 个（"*"*-1 是空字符串），图案变形，讲「索引从 0 起」的好素材</li>
+  <li>空格数算错 → 金字塔歪了，判分器一眼抓出</li>
+</ul>
+<h3>扩展玩法</h3>
+<ul><li>改成圣诞树（下面加树干）；让行数由变量控制，一次改出 10 层金字塔</li></ul>
+</div>
+
+<div class="card">
+<h2>任务 6｜趣味：九九乘法表（前三行）✖️</h2>
+<div class="meta"><span>难度 ★★★</span><span>建议用时 15 分钟</span><span>考察点：双重循环、字符串拼接</span></div>
+<h3>题面</h3>
+<p style="font-size:13.5px">打印 1~3 的乘法口诀，共 3 行。格式要求：乘号用小写字母 x，同一行的乘式之间用一个空格分隔。</p>
+<h3>正确输出</h3>
+<pre class="light">1x1=1
+1x2=2 2x2=4
+1x3=3 2x3=6 3x3=9</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>外层循环管行（第几行），内层循环管这一行里第几个乘式</li>
+  <li>每个乘式形如 <code>j x i = j*i</code>，把一行里的乘式先攒进列表</li>
+  <li>一行攒完用 <code>print(" ".join(row))</code> 一次打出整行</li>
+</ol>
+<h3>卡壳时怎么提示</h3>
+<ul>
+  <li>第 1 级：第 2 行是 1x2 和 2x2 → 内层循环范围是 1 到 i（含 i）</li>
+  <li>第 2 级：乘式可以拼成字符串：<code>str(j) + "x" + str(i) + "=" + str(j*i)</code></li>
+  <li>第 3 级：<strong>不要用 end=" "</strong>——那样每行末尾会多一个空格，判分器会判错（这是真实踩过的坑）</li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>for i in range(1, 4):
+    row = []
+    for j in range(1, i + 1):
+        row.append(str(j) + "x" + str(i) + "=" + str(i * j))
+    print(" ".join(row))</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>用 end=" " 的版本输出每行末尾多一个空格，被判错——重点讲评：为什么「多一个空格」也算错（输出格式即契约）</li>
+  <li>乘号写成 × 或 * → 题面明确要求小写字母 x</li>
+</ul>
+<h3>扩展玩法</h3>
+<ul><li>挑战完整九九表（9 行），再挑战右上三角/左下三角形状</li></ul>
+</div>
+
+<div class="card">
+<h2>任务 7｜趣味：口算出题器（考同桌版）🎲</h2>
+<div class="meta"><span>难度 ★★</span><span>建议用时 10 分钟</span><span>考察点：随机数、循环、print 多参数</span></div>
+<h3>题面</h3>
+<p style="font-size:13.5px">用随机数给同桌出 3 道 100 以内加法题。要求：先写 random.seed(6)，再依次取 6 个随机数（每题两个），按 a + b = 的格式打印（数字、加号、等号之间都有空格）。</p>
+<h3>正确输出</h3>
+<pre class="light">74 + 11 =
+63 + 98 =
+34 + 5 =</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>起始代码已给 <code>import random</code> 和 <code>random.seed(6)</code></li>
+  <li>seed 是「随机数的存档点」：固定种子后全班出的题一模一样，方便对答案</li>
+  <li>循环 3 次，每次取两个随机数 <code>random.randint(1, 100)</code>，按格式打印</li>
+</ol>
+<h3>卡壳时怎么提示</h3>
+<ul>
+  <li>第 1 级：<code>print(a, "+", b, "=")</code> 会在每项之间自动加一个空格</li>
+  <li>第 2 级：randint(1, 100) 两端都取得到</li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>import random
+random.seed(6)
+for _ in range(3):
+    a = random.randint(1, 100)
+    b = random.randint(1, 100)
+    print(a, "+", b, "=")</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>忘写 seed(6) → 每次运行题目都不一样，判分必错；正好讲「为什么科学家要能复现实验」</li>
+  <li>randint(1, 101) → 会出现 101，范围错了</li>
+</ul>
+<h3>扩展玩法（课堂活动推荐 ⭐）</h3>
+<ul>
+  <li>去掉 seed 出「真随机卷」，打印给同桌做，再用另一个程序出答案卷</li>
+  <li>升级成减法/乘法口算器；再升级成「自动批卷」：读入同桌的答案判断对错</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>任务 8｜趣味：恺撒密码加密器（特工任务）🕵️</h2>
+<div class="meta"><span>难度 ★★★</span><span>建议用时 15 分钟</span><span>考察点：ord/chr、取余循环、字符串拼接</span></div>
+<h3>题面</h3>
+<p style="font-size:13.5px">你是特工，要把情报字符串 HELLO 加密：每个字母在字母表里往后移 3 位（A→D，X→A 循环回去），打印加密后的结果。</p>
+<h3>正确输出</h3>
+<pre class="light">KHOOR</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>字母在计算机里都有编号（A=65，B=66……），ord() 查编号，chr() 反过来</li>
+  <li>加密 = 编号 + 3；超过 Z（编号 90）要从 A 绕回去——用 % 26 实现「绕圈」</li>
+  <li>把每个新字母拼成结果字符串，最后打印</li>
+</ol>
+<h3>卡壳时怎么提示</h3>
+<ul>
+  <li>第 1 级：新编号 = (ord(c) - 65 + 3) % 26 + 65，再 chr() 拼起来</li>
+  <li>第 2 级：先减 65 是把 A 归零，%26 是绕圈，最后加 65 变回大写字母</li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>secret = "HELLO"
+result = ""
+for c in secret:
+    result += chr((ord(c) - 65 + 3) % 26 + 65)
+print(result)</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>不做 % 26 → 加密 XYZ 时 chr 越界出怪符号，讲「循环回绕」的现实意义（钟表、月份）</li>
+  <li>这是最能把「数学课的同余」和编程串起来的任务，讲评时可以现场让学生互相解密</li>
+</ul>
+<h3>扩展玩法</h3>
+<ul><li>写解密器（-3 位）；改成任意移位数；加密一句中文拼音情报在班级传纸条（课堂高潮环节）</li></ul>
+</div>
+
+<div class="card">
+<h2>任务 9｜趣味：ASCII 小猫 🐱</h2>
+<div class="meta"><span>难度 ★</span><span>建议用时 5 分钟</span><span>考察点：转义字符、print</span></div>
+<h3>题面</h3>
+<p style="font-size:13.5px">用 print 画出任务描述里的 ASCII 小猫（必须一模一样，注意反斜杠要写成 \\）。</p>
+<h3>正确输出</h3>
+<pre class="light">/\_/\
+( o.o )
+ > ^ &lt;</pre>
+<h3>学生怎么做</h3>
+<ol>
+  <li>三行 print，每行一个字符串</li>
+  <li>关键知识点：反斜杠 \ 在字符串里是「转义符」，想打印它本身要写两个 \\</li>
+  <li>逐字符对照题面检查空格</li>
+</ol>
+<h3>卡壳时怎么提示</h3>
+<ul>
+  <li>第 1 级：字符串里的 \ 要写成 \\ 才能打出来一个反斜杠</li>
+  <li>第 2 级：第一行是 <code>print("/\\_/\\")</code> 的样子，剩下的自己试</li>
+</ul>
+<h3 class="ans">参考答案（已判分验证 ✅）</h3>
+<pre>print("/\\_/\\")
+print("( o.o )")
+print(" > ^ <")</pre>
+<h3>常见错误 & 讲评要点</h3>
+<ul>
+  <li>只写一个 \ → 程序报错或图案缺笔画（\n 变成换行），讲「转义字符」最好的入口</li>
+  <li>检查空格：猫耳朵第二行 <code>( o.o )</code> 里括号内外的空格都要在</li>
+</ul>
+<h3>扩展玩法</h3>
+<ul><li>自由创作 ASCII 小狗、小房子、爱心；办一个「字符艺术展」投屏投票</li></ul>
+</div>
+
+<div class="card">
+<h2>附：你自己建的任务（教师自建）怎么写测试点</h2>
+<ul>
+  <li>「期望输出」填学生程序 print 出来的<strong>完整内容</strong>，一字不差（含空格、换行用 ↵ 分行）</li>
+  <li>想让学生答案唯一，就在题面里把要打印的东西钉死（比如固定 seed、固定格式）</li>
+  <li>可以建多个测试点：每个测试点判分时都会真跑一遍学生代码，全部通过才算满分</li>
+  <li>拿不准时：自己先在本机 Python 里跑一遍参考程序，把输出原样复制进「期望输出」</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>
