@@ -37,14 +37,48 @@
   .row2 { display: flex; gap: 16px; flex-wrap: wrap; }
   .row2 > div { flex: 1; min-width: 300px; }
   #noShow { color: #b71c1c; font-size: 13px; line-height: 1.8; margin-top: 8px; }
+  /* 新建任务表单 */
+  .form-grid { display: grid; grid-template-columns: 130px 1fr; gap: 10px 12px; align-items: start; }
+  .form-grid label { font-size: 13px; color: #555; padding-top: 9px; }
+  .form-grid input, .form-grid textarea { width: 100%; padding: 9px 12px; border: 1px solid #d5dce5; border-radius: 8px; font-size: 14px; outline: none; font-family: inherit; }
+  .form-grid textarea { font-family: Consolas, "Courier New", monospace; resize: vertical; }
+  .form-grid input:focus, .form-grid textarea:focus { border-color: #2d5a8e; }
+  .test-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .test-row input { flex: 1; padding: 8px 10px; border: 1px solid #d5dce5; border-radius: 8px; font-size: 13px; }
+  .test-row .del { background: #fdecea; color: #b71c1c; border: none; border-radius: 6px; padding: 7px 10px; cursor: pointer; font-size: 12px; }
+  .mini-btn { background: #eef4fb; color: #2d5a8e; border: 1px dashed #9db3c8; border-radius: 8px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  .form-tip { font-size: 12px; color: #888; line-height: 1.7; margin-top: 4px; }
+  .help-link { color: #ffd54f; font-size: 13px; text-decoration: none; margin-right: 14px; }
 </style>
 </head>
 <body>
 <header>
   <div class="logo">🐧 机房 AI 助教 · 教师端</div>
-  <div><span id="whoami"></span>　<a href="login.html" onclick="localStorage.clear()">退出</a></div>
+  <div><span id="whoami"></span>　<a class="help-link" href="/help.html" target="_blank">📖 使用教程</a><a href="login.html" onclick="localStorage.clear()">退出</a></div>
 </header>
 <div class="main">
+  <section>
+    <h3>➕ 新建任务（本节课要布置的编程题）</h3>
+    <div class="form-grid">
+      <label>任务标题 *</label>
+      <input id="nTitle" placeholder="例：求 1~100 的所有偶数之和">
+      <label>任务描述 *</label>
+      <textarea id="nDesc" rows="2" placeholder="写给学生看的题面。例：用循环计算 2+4+6+…+100 的结果，并把结果打印出来。"></textarea>
+      <label>起始代码</label>
+      <textarea id="nStarter" rows="3" placeholder="学生打开任务时看到的代码模板，可留空。例：&#10;total = 0&#10;# 在这里补全循环"></textarea>
+      <label>测试点 *</label>
+      <div>
+        <div id="nTests"></div>
+        <button class="mini-btn" onclick="addTestRow()">+ 加一个测试点</button>
+        <div class="form-tip">每个测试点 = 「程序打印出来的内容」要和「期望输出」完全一致才判对。期望输出只存在老师这端，学生看不到，防止照抄答案。</div>
+      </div>
+      <label>提示语</label>
+      <input id="nHint" placeholder="例：range(2, 101, 2) 可以取出所有偶数（学生卡住时自己点开看）">
+    </div>
+    <button class="btn green" style="margin-top:12px" onclick="createTask()">保存并布置给学生</button>
+    <span id="nMsg" style="font-size:13px;margin-left:10px"></span>
+  </section>
+
   <div class="cards" id="cards"></div>
   <div class="task-tabs" id="tabs"></div>
 
@@ -61,7 +95,7 @@
     </section>
     <section>
       <h3>课堂讲评稿 <span class="src-tag" id="notesSrc"></span></h3>
-      <button class="btn green" onclick="genNotes()">✨ 一键生成讲评稿</button>
+      <button class="btn green" id="btnNotes" onclick="genNotes()">✨ 一键生成讲评稿</button>
       <pre class="notes" id="notes" style="margin-top:12px; display:none"></pre>
     </section>
   </div>
@@ -139,7 +173,7 @@ async function loadSubTable(taskId) {
 }
 
 async function genNotes() {
-  const btn = document.querySelector('.btn.green');
+  const btn = document.getElementById('btnNotes');
   btn.disabled = true; btn.textContent = '生成中…';
   try {
     const d = await api('/api/teacher/lecture-notes', {
@@ -151,6 +185,56 @@ async function genNotes() {
     document.getElementById('notesSrc').textContent = '（来源：' + d.source + '）';
   } catch (e) { alert(e.message); }
   btn.disabled = false; btn.textContent = '✨ 一键生成讲评稿';
+}
+
+// ---------- 新建任务 ----------
+function addTestRow(name = '', expect = '') {
+  const box = document.getElementById('nTests');
+  const div = document.createElement('div');
+  div.className = 'test-row';
+  div.innerHTML =
+    '<input class="tName" placeholder="测试点名，例：结果是 2550" value="' + name + '">' +
+    '<input class="tExpect" placeholder="期望输出：程序应打印的内容，例：2550" value="' + expect + '">' +
+    '<button class="del" onclick="this.parentNode.remove()">删</button>';
+  box.appendChild(div);
+}
+addTestRow(); // 默认给一行
+
+async function createTask() {
+  const msg = document.getElementById('nMsg');
+  msg.style.color = '#c0392b';
+  const title = document.getElementById('nTitle').value.trim();
+  const description = document.getElementById('nDesc').value.trim();
+  const tests = [...document.querySelectorAll('#nTests .test-row')].map(r => ({
+    name: r.querySelector('.tName').value.trim(),
+    expect: r.querySelector('.tExpect').value
+  })).filter(t => t.name || t.expect.trim());
+  if (!title) { msg.textContent = '请填任务标题'; return; }
+  if (!description) { msg.textContent = '请填任务描述'; return; }
+  if (!tests.length) { msg.textContent = '至少加一个测试点'; return; }
+  if (tests.some(t => !t.expect.trim())) { msg.textContent = '有测试点没填期望输出'; return; }
+  msg.style.color = '#1e8e3e';
+  msg.textContent = '保存中…';
+  try {
+    await api('/api/teacher/tasks', {
+      method: 'POST',
+      body: JSON.stringify({
+        title, description,
+        starterCode: document.getElementById('nStarter').value,
+        hint: document.getElementById('nHint').value.trim(),
+        tests
+      })
+    });
+    msg.textContent = '✓ 已布置，学生端刷新即可看到';
+    document.getElementById('nTitle').value = '';
+    document.getElementById('nDesc').value = '';
+    document.getElementById('nStarter').value = '';
+    document.getElementById('nHint').value = '';
+    document.getElementById('nTests').innerHTML = '';
+    addTestRow();
+    curTaskId = null;
+    await loadSummary();
+  } catch (e) { msg.style.color = '#c0392b'; msg.textContent = e.message; }
 }
 
 loadSummary();

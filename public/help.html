@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>使用教程 · 机房 AI 助教</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #f0f4f8; color: #333; line-height: 1.8; }
+  header { background: #1e3a5f; color: #fff; padding: 16px 24px; position: sticky; top: 0; }
+  header h1 { font-size: 18px; }
+  header a { color: #ffd54f; font-size: 13px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 24px 60px; }
+  nav { background: #fff; border-radius: 12px; padding: 14px 18px; margin: 16px 0 24px; font-size: 14px; }
+  nav a { color: #2d5a8e; text-decoration: none; margin-right: 14px; white-space: nowrap; }
+  section { background: #fff; border-radius: 12px; padding: 22px 26px; margin-bottom: 18px; }
+  h2 { font-size: 18px; color: #1e3a5f; border-left: 4px solid #2d5a8e; padding-left: 12px; margin-bottom: 14px; }
+  h3 { font-size: 15px; color: #2d5a8e; margin: 16px 0 8px; }
+  p, li { font-size: 14px; }
+  ol, ul { padding-left: 24px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  .step { background: #eef4fb; border-radius: 10px; padding: 14px 18px; margin: 10px 0; }
+  .step b { color: #1e3a5f; }
+  .fill { background: #fff8e1; border: 1px solid #ffe082; border-radius: 10px; padding: 12px 16px; margin: 10px 0; font-size: 14px; }
+  .fill b { color: #c77700; }
+  code { background: #f1f5f9; padding: 1px 7px; border-radius: 5px; font-family: Consolas, monospace; font-size: 13px; color: #b71c1c; }
+  pre { background: #1e293b; color: #e2e8f0; padding: 14px 16px; border-radius: 10px; font-size: 13px; overflow-x: auto; margin: 10px 0; line-height: 1.7; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  th { background: #f1f5f9; text-align: left; padding: 8px 10px; color: #555; }
+  td { padding: 8px 10px; border-bottom: 1px solid #eef2f6; }
+  .warn { background: #fdecea; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #b71c1c; margin: 10px 0; }
+  .ok { color: #1e8e3e; font-weight: bold; }
+  @media print { header, nav { display: none; } section { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐧 机房 AI 助教 · 图文使用教程</h1>
+  <a href="javascript:history.back()">← 返回</a>　<a href="#" onclick="window.print()">🖨 打印本教程</a>
+</header>
+<div class="wrap">
+
+<nav>
+  <a href="#s1">① 认识界面</a>
+  <a href="#s2">② 教师怎么布置任务</a>
+  <a href="#s3">③ 学生怎么用</a>
+  <a href="#s4">④ 课堂中你怎么看</a>
+  <a href="#s5">⑤ 课后怎么留数据</a>
+  <a href="#s6">⑥ 出问题了怎么办</a>
+</nav>
+
+<section id="s1">
+  <h2>① 先认识两边的界面</h2>
+  <p>这个系统只有两个角色，账号都是现成的：</p>
+  <table>
+    <tr><th>角色</th><th>登录账号</th><th>登录后看到什么</th><th>干什么</th></tr>
+    <tr><td>你（教师）</td><td><code>teacher001</code></td><td>教师端：新建任务 + 班级看板 + 讲评稿</td><td>布置题、看进度、下课前生成讲评稿</td></tr>
+    <tr><td>学生</td><td><code>s01 ~ s40</code></td><td>学生端：任务列表 + 代码编辑器</td><td>写 Python、运行、提交、看 AI 点评</td></tr>
+  </table>
+  <p>登录地址：<code>http://教师机IP:3100</code>（你自己电脑上就是 <code>http://localhost:3100</code>）。初始密码都是 <code>123456</code>。<span class="warn">⚠ 部署完第一件事：按部署手册第 7 步把密码改掉。</span></p>
+  <h3>教师端从上到下五个板块</h3>
+  <ol>
+    <li><b>➕ 新建任务</b> —— 你填题的地方（下面第②节手把手教）</li>
+    <li><b>四张数字卡片</b> —— 全班人数 / 累计提交 / 全部通过 / 未提交，一眼看全貌</li>
+    <li><b>任务标签</b> —— 每个任务一个标签，写着（提交数/全班数），点谁看谁</li>
+    <li><b>提交明细表</b> —— 每个学生最新一次的通过情况，红色的"未提交"名单在最下面一行</li>
+    <li><b>错误聚类 + 讲评稿</b> —— 左边告诉你全班错在哪，右边一键生成讲评稿</li>
+  </ol>
+</section>
+
+<section id="s2">
+  <h2>② 教师怎么布置任务（手把手）</h2>
+  <p>教师端最上面就是「➕ 新建任务」，一共 5 个格子，只有 3 个必填（带 * 号）：</p>
+  <div class="step"><b>第 1 格 · 任务标题 *</b>：一句话题目名。<br>例：<code>求 1~100 的所有偶数之和</code></div>
+  <div class="step"><b>第 2 格 · 任务描述 *</b>：写给学生看的题面，把要求说清楚。<br>例：<code>用循环计算 2+4+6+…+100 的结果，并把结果打印出来。</code></div>
+  <div class="step"><b>第 3 格 · 起始代码</b>（可不填）：学生打开任务时编辑框里预先有的代码模板。<br>例：<pre>total = 0
+# 在这里补全循环</pre></div>
+  <div class="fill"><b>第 4 格 · 测试点 *</b>：这是判分的核心，也是<b>唯一需要动脑的地方</b>。
+    <ul>
+      <li><b>测试点名</b>：给人看的说明，例 <code>结果是 2550</code></li>
+      <li><b>期望输出</b>：学生程序运行后 print 出来的内容，<b>一模一样才算对</b>。例填 <code>2550</code></li>
+      <li>一道题可以加多个测试点（点「+ 加一个测试点」），比如素数判断可以设 n=17 和 n=18 两个点</li>
+      <li>期望输出保存在你这端，学生看不到，防止照抄答案</li>
+    </ul>
+  </div>
+  <div class="step"><b>第 5 格 · 提示语</b>（可不填）：学生卡住时的脚手架。<br>例：<code>range(2, 101, 2) 可以取出所有偶数</code></div>
+  <p>填完点 <span class="ok">「保存并布置给学生」</span>，看到绿色提示"✓ 已布置"就成了——<b>学生端不用你通知</b>，他们刷新页面就能看到新任务。</p>
+  <div class="warn">⚠ 期望输出要和学生 print 的内容完全一致：学生打印 <code>2550</code> 你就填 <code>2550</code>；多一个空格、多个换行都不算对。拿不准就自己先在学生端交一次试试。</div>
+</section>
+
+<section id="s3">
+  <h2>③ 学生怎么用（提前教一遍就够）</h2>
+  <ol>
+    <li>浏览器输入 <code>http://教师机IP:3100</code>，用自己的号登录（<code>s01</code>=1 号机学生，以此类推）</li>
+    <li>左边点今天的任务 → 中间框里写代码</li>
+    <li>点 <b>▶ 运行</b>：第一次要点 10~30 秒加载 Python 引擎（之后秒开），输出显示在下面</li>
+    <li>觉得对了点 <b>✓ 提交给老师</b>：立刻看到「通过 x/y」和 <b>AI 助教点评</b></li>
+    <li>没全对？照着点评里的诊断自己改，改完再提交（提交次数不限，看板只看你最新一次）</li>
+  </ol>
+</section>
+
+<section id="s4">
+  <h2>④ 课堂中你怎么看（看板每 15 秒自动刷新）</h2>
+  <ul>
+    <li><b>卡片数字</b>：提交数上不去 → 全班集体卡住了，马上停下来统一讲</li>
+    <li><b>错误聚类</b>：显示「缩进错误 ×12」「语法错误 ×7」这种统计 → 这就是你接下来 5 分钟该讲的内容，不用挨个看代码</li>
+    <li><b>未提交名单</b>：红色名单里的学生（学号+机位）直接点名过去看</li>
+    <li><b>讲评稿</b>：下课前 5 分钟点「✨ 一键生成讲评稿」，照着念就行（含表扬、最高频错误的纠错思路、30 秒小练）</li>
+  </ul>
+</section>
+
+<section id="s5">
+  <h2>⑤ 课后怎么留数据（课题/参赛的硬证据）</h2>
+  <ol>
+    <li>项目目录里打开 <code>实效数据采集表.csv</code>（Excel 双击打开，不乱码）</li>
+    <li>每节课填一行：日期、班级、人数、任务、提交数、通过数（看板上都有）</li>
+    <li><b>关键两列</b>：「基线=手工批改耗时」（开学头两周手工批 2 次作业实测）vs「AI 初批后复核耗时」——同口径对比得出的"省时"才站得住</li>
+    <li>备份：把 <code>data\jifang.db</code> 拷一份到 U 盘/别的盘，所有学生数据都在这一个文件里</li>
+  </ol>
+</section>
+
+<section id="s6">
+  <h2>⑥ 出问题了怎么办（3 个最常见）</h2>
+  <table>
+    <tr><th>现象</th><th>先做这一件事</th></tr>
+    <tr><td>学生机"无法访问此站"</td><td>教师机上 <code>node server.js</code> 那个黑窗口还开着吗？开着 → 教师机 IP 被换了，<code>ipconfig</code> 核对后告诉学生新地址</td></tr>
+    <tr><td>提交后"教师机未找到 Python"</td><td>教师机重装 Python，勾选 <b>Add to PATH</b>，重启服务窗口</td></tr>
+    <tr><td>学生端"Python 引擎加载失败"</td><td>检查 <code>public\vendor\pyodide\</code> 里 5 个文件是否齐全；学生第一次加载要 10~30 秒属正常</td></tr>
+  </table>
+  <p>更多情况按顺序查：排障手册 <code>skill/references/troubleshooting.md</code>（固定顺序：服务 → IP → 端口 → 判分 → 页面，不要跳步）。</p>
+</section>
+
+<p style="text-align:center;color:#999;font-size:12px">机房 AI 助教 v1.0 · 配套文档见 GitHub 仓库 MR-zhong105/jifang-ai-ta</p>
+</div>
+</body>
+</html>
