@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学生端 · 机房 AI 助教</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #f0f4f8; height: 100vh; display: flex; flex-direction: column; }
+  header { background: #1e3a5f; color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  header .logo { font-size: 18px; font-weight: bold; }
+  header .user { font-size: 14px; opacity: .9; }
+  header a { color: #fff; font-size: 13px; margin-left: 16px; text-decoration: none; opacity: .8; }
+  .main { flex: 1; display: flex; overflow: hidden; }
+  .tasks { width: 300px; background: #fff; border-right: 1px solid #dfe6ee; overflow-y: auto; flex: none; }
+  .tasks h2 { font-size: 14px; color: #666; padding: 14px 16px 8px; }
+  .task-item { padding: 12px 16px; border-bottom: 1px solid #eef2f6; cursor: pointer; }
+  .task-item:hover { background: #f5f8fb; }
+  .task-item.active { background: #e8f0fa; border-left: 3px solid #2d5a8e; }
+  .task-item .t { font-size: 14px; color: #222; font-weight: bold; }
+  .task-item .badge { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 10px; margin-top: 4px; }
+  .b-passed { background: #e3f7e8; color: #1e8e3e; }
+  .b-attempted { background: #fff3e0; color: #c77700; }
+  .b-none { background: #eef1f5; color: #888; }
+  .work { flex: 1; display: flex; flex-direction: column; padding: 16px 20px; overflow-y: auto; }
+  .work h3 { color: #1e3a5f; font-size: 17px; margin-bottom: 8px; }
+  .desc { background: #fff; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #444; line-height: 1.7; margin-bottom: 12px; }
+  .desc .hint { color: #1e8e3e; margin-top: 6px; }
+  textarea { width: 100%; flex: none; height: 240px; font-family: Consolas, "Courier New", monospace; font-size: 14px; line-height: 1.6; padding: 12px; border: 1px solid #d5dce5; border-radius: 10px; resize: vertical; outline: none; background: #fffdf5; }
+  textarea:focus { border-color: #2d5a8e; }
+  .btns { margin: 10px 0; display: flex; gap: 10px; align-items: center; }
+  button.act { padding: 9px 22px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; color: #fff; }
+  .btn-run { background: #2d5a8e; }
+  .btn-submit { background: #1e8e3e; }
+  button.act:disabled { background: #9db3c8; cursor: not-allowed; }
+  .pystatus { font-size: 12px; color: #888; }
+  .panel { background: #fff; border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .panel h4 { font-size: 14px; color: #1e3a5f; margin-bottom: 8px; }
+  pre.out { font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap; color: #333; background: #f7f9fb; padding: 10px; border-radius: 8px; min-height: 24px; max-height: 180px; overflow-y: auto; }
+  pre.out.err { color: #c0392b; }
+  .test-line { font-size: 13px; padding: 5px 0; border-bottom: 1px dashed #eee; }
+  .test-line .ok { color: #1e8e3e; }
+  .test-line .no { color: #c0392b; }
+  .ai-fb { font-size: 14px; color: #333; line-height: 1.9; white-space: pre-wrap; }
+  .ai-tag { display: inline-block; background: #ede7f6; color: #5e35b1; font-size: 11px; padding: 1px 8px; border-radius: 10px; margin-left: 8px; }
+  #loadErr { display: none; background: #fdecea; color: #b71c1c; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🐧 机房 AI 助教 · 学生端</div>
+  <div class="user"><span id="whoami"></span><a href="login.html" onclick="localStorage.clear()">退出</a></div>
+</header>
+<div class="main">
+  <div class="tasks">
+    <h2>今日任务</h2>
+    <div id="taskList"></div>
+  </div>
+  <div class="work">
+    <div id="loadErr"></div>
+    <div id="taskArea" style="display:none; flex-direction: column; flex: 1;">
+      <h3 id="tTitle"></h3>
+      <div class="desc"><span id="tDesc"></span><div class="hint" id="tHint" style="display:none">💡 提示：<span id="tHintText"></span></div></div>
+      <textarea id="code" spellcheck="false"></textarea>
+      <div class="btns">
+        <button class="act btn-run" id="btnRun" onclick="runCode()">▶ 运行</button>
+        <button class="act btn-submit" id="btnSubmit" onclick="submitCode()" disabled="true">✓ 提交给老师</button>
+        <span class="pystatus" id="pyStatus">Python 引擎加载中…</span>
+      </div>
+      <div class="panel"><h4>运行输出</h4><pre class="out" id="out">（还没运行）</pre></div>
+      <div class="panel"><h4>测试点检查</h4><div id="tests"><span style="color:#999;font-size:13px">运行后自动检查</span></div></div>
+      <div class="panel"><h4>AI 助教点评 <span class="ai-tag" id="aiSrc">提交后生成</span></h4><div class="ai-fb" id="aiFb">提交代码后，AI 助教会在这里给你点评。</div></div>
+    </div>
+    <div id="emptyTip" style="color:#999; margin:auto; font-size:14px;">← 从左侧选择一个任务开始</div>
+  </div>
+</div>
+<script>
+const TOKEN = localStorage.getItem('jat_token');
+const HEADERS = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN };
+document.getElementById('whoami').textContent =
+  localStorage.getItem('jat_name') + '（' + (localStorage.getItem('jat_seat') || '') + '）';
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { headers: HEADERS, ...opts });
+  if (r.status === 401) { localStorage.clear(); location.href = 'login.html'; throw new Error('登录过期'); }
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || '请求失败');
+  return d;
+}
+
+let tasks = [], curTask = null, pyodide = null, lastResults = null;
+
+async function loadTasks() {
+  tasks = (await api('/api/tasks')).tasks;
+  const el = document.getElementById('taskList');
+  el.innerHTML = '';
+  const map = { passed: ['已完成', 'b-passed'], attempted: ['有错误', 'b-attempted'], none: ['未开始', 'b-none'] };
+  tasks.forEach((t, i) => {
+    const [txt, cls] = map[t.myStatus];
+    const div = document.createElement('div');
+    div.className = 'task-item';
+    div.innerHTML = `<div class="t">${i + 1}. ${t.title}</div><span class="badge ${cls}">${txt} ${t.myAttempts ? '· 提交' + t.myAttempts + '次' : ''}</span>`;
+    div.onclick = () => openTask(t, div);
+    el.appendChild(div);
+  });
+}
+
+function openTask(t, div) {
+  document.querySelectorAll('.task-item').forEach(x => x.classList.remove('active'));
+  div.classList.add('active');
+  curTask = t; lastResults = null;
+  document.getElementById('emptyTip').style.display = 'none';
+  document.getElementById('taskArea').style.display = 'flex';
+  document.getElementById('tTitle').textContent = t.title;
+  document.getElementById('tDesc').textContent = t.description;
+  if (t.hint) { document.getElementById('tHint').style.display = 'block'; document.getElementById('tHintText').textContent = t.hint; }
+  else document.getElementById('tHint').style.display = 'none';
+  document.getElementById('code').value = t.starter_code || '';
+  document.getElementById('out').textContent = '（还没运行）';
+  document.getElementById('out').className = 'out';
+  document.getElementById('tests').innerHTML = '<span style="color:#999;font-size:13px">运行后自动检查</span>';
+  document.getElementById('aiFb').textContent = '提交代码后，AI 助教会在这里给你点评。';
+  document.getElementById('aiSrc').textContent = '提交后生成';
+  document.getElementById('btnSubmit').disabled = true;
+}
+
+// ---------- Pyodide 本地 Python 引擎 ----------
+async function initPy() {
+  const status = document.getElementById('pyStatus');
+  try {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = '/vendor/pyodide/pyodide.js';
+      s.onload = resolve; s.onerror = () => reject(new Error('pyodide.js 加载失败'));
+      document.head.appendChild(s);
+    });
+    pyodide = await loadPyodide({ indexURL: '/vendor/pyodide/' });
+    status.textContent = '✓ Python 引擎就绪（本地运行，不占外网）';
+    document.getElementById('btnRun').disabled = false;
+  } catch (e) {
+    status.textContent = '✗ 引擎加载失败';
+    const box = document.getElementById('loadErr');
+    box.style.display = 'block';
+    box.textContent = 'Python 引擎加载失败：请检查教师机上 public/vendor/pyodide/ 目录是否完整（学生机无需任何安装）。';
+    document.getElementById('btnRun').disabled = true;
+  }
+}
+
+async function runCode() {
+  if (!pyodide || !curTask) return;
+  const out = document.getElementById('out');
+  const btnRun = document.getElementById('btnRun');
+  btnRun.disabled = true;
+  out.className = 'out';
+  out.textContent = '运行中…';
+  let stdout = '', errText = null;
+  try {
+    pyodide.runPython(`
+import sys, io
+_buf = io.StringIO()
+sys.stdout = _buf
+`);
+    await pyodide.runPythonAsync(document.getElementById('code').value);
+    stdout = pyodide.runPython('_buf.getvalue()');
+  } catch (e) {
+    errText = String(e.message || e);
+    try { stdout = pyodide.runPython('_buf.getvalue()'); } catch {}
+  }
+  if (stdout) out.textContent = stdout;
+  if (errText) {
+    out.className = 'out err';
+    const lines = errText.trim().split('\n');
+    out.textContent += (stdout ? '\n' : '') + lines.slice(-3).join('\n');
+  }
+  if (!stdout && !errText) out.textContent = '（程序没有输出）';
+
+  document.getElementById('tests').innerHTML = '<span style="color:#999;font-size:13px">本地运行完成，点击「提交给老师」由系统判分。</span>';
+  document.getElementById('btnSubmit').disabled = false;
+  window._lastRun = { stdout, errText };
+}
+
+async function submitCode() {
+  if (!curTask) return;
+  const btnSubmit = document.getElementById('btnSubmit');
+  btnSubmit.disabled = true;
+  btnSubmit.textContent = '判分中…';
+  try {
+    const d = await api('/api/submit', {
+      method: 'POST',
+      body: JSON.stringify({ taskId: curTask.id, code: document.getElementById('code').value })
+    });
+    // 展示每个测试点结果
+    const box = document.getElementById('tests');
+    if (d.results && d.results.length) {
+      box.innerHTML = d.results.map(r =>
+        `<div class="test-line">${r.ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'} ${r.name}` +
+        (r.error ? ` — <span class="no">${r.error}</span>` : '') + `</div>`
+      ).join('');
+    }
+    document.getElementById('aiFb').textContent = d.aiFeedback || '';
+    document.getElementById('aiSrc').textContent = `AI · 通过 ${d.passed}/${d.total}`;
+    await loadTasks();
+  } catch (e) {
+    alert(e.message);
+  }
+  btnSubmit.textContent = '✓ 提交给老师';
+  btnSubmit.disabled = false;
+}
+
+// 学生端需要本地判分体验，因此额外拉取本任务的测试点数量仅用于显示（不含答案时降级）
+(async () => {
+  try {
+    // 打开第一个任务方便上手
+    await loadTasks();
+    if (tasks.length) {
+      const first = document.querySelector('.task-item');
+      openTask(tasks[0], first);
+    }
+  } catch (e) { console.error(e); }
+  initPy();
+})();
+</script>
+</body>
+</html>

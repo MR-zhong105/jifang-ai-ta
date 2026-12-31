@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 机房 AI 助教</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8e 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .card { background: #fff; border-radius: 16px; padding: 40px 36px; width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  h1 { font-size: 22px; color: #1e3a5f; text-align: center; margin-bottom: 6px; }
+  .sub { text-align: center; color: #888; font-size: 13px; margin-bottom: 28px; }
+  label { display: block; font-size: 13px; color: #555; margin: 14px 0 6px; }
+  input { width: 100%; padding: 11px 14px; border: 1px solid #d5dce5; border-radius: 8px; font-size: 15px; outline: none; }
+  input:focus { border-color: #2d5a8e; }
+  button { width: 100%; margin-top: 24px; padding: 12px; background: #2d5a8e; color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  button:hover { background: #1e3a5f; }
+  .err { color: #c0392b; font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
+  .tip { margin-top: 20px; padding: 12px; background: #f5f8fb; border-radius: 8px; font-size: 12px; color: #666; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🐧 机房 AI 助教</h1>
+  <div class="sub">大班额 Python 课堂即时反馈系统</div>
+  <label>用户名</label>
+  <input id="username" placeholder="教师：teacher001 / 学生：s01~s40" autocomplete="off">
+  <label>密码</label>
+  <input id="password" type="password" placeholder="初始密码 123456">
+  <button onclick="doLogin()">登 录</button>
+  <div class="err" id="err"></div>
+  <div class="tip">
+    教师（teacher001）登录 → 班级看板与讲评稿<br>
+    学生（s01…s40）登录 → 在线写 Python、AI 即时反馈
+  </div>
+</div>
+<script>
+  if (localStorage.getItem('jat_token')) location.href = 'index.html';
+  async function doLogin() {
+    const err = document.getElementById('err');
+    err.textContent = '';
+    try {
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.value.trim(), password: password.value })
+      });
+      const data = await r.json();
+      if (!r.ok) { err.textContent = data.error || '登录失败'; return; }
+      localStorage.setItem('jat_token', data.token);
+      localStorage.setItem('jat_role', data.role);
+      localStorage.setItem('jat_name', data.name);
+      localStorage.setItem('jat_seat', data.seat || '');
+      location.href = 'index.html';
+    } catch { err.textContent = '无法连接服务器，请确认服务已启动'; }
+  }
+  document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

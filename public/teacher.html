@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教师端 · 机房 AI 助教</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #f0f4f8; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: #1e3a5f; color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+  header .logo { font-size: 18px; font-weight: bold; }
+  header a { color: #fff; font-size: 13px; text-decoration: none; opacity: .8; }
+  .main { flex: 1; padding: 20px 24px; }
+  .cards { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px 20px; flex: 1; min-width: 200px; box-shadow: 0 2px 8px rgba(30,58,95,.08); }
+  .card .num { font-size: 28px; font-weight: bold; color: #1e3a5f; }
+  .card .lbl { font-size: 13px; color: #888; margin-top: 4px; }
+  .card.warn .num { color: #c0392b; }
+  .task-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 8px 16px; background: #fff; border-radius: 20px; font-size: 13px; color: #555; cursor: pointer; border: 1px solid #d5dce5; }
+  .tab.active { background: #2d5a8e; color: #fff; border-color: #2d5a8e; }
+  section { background: #fff; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(30,58,95,.08); }
+  section h3 { font-size: 15px; color: #1e3a5f; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: #888; font-weight: normal; padding: 8px; border-bottom: 1px solid #e5eaf0; }
+  td { padding: 8px; border-bottom: 1px solid #f0f3f7; color: #333; }
+  .pill { display: inline-block; padding: 1px 10px; border-radius: 10px; font-size: 12px; }
+  .p-ok { background: #e3f7e8; color: #1e8e3e; }
+  .p-part { background: #fff3e0; color: #c77700; }
+  .p-no { background: #eef1f5; color: #888; }
+  .err-chip { display: inline-block; background: #fdecea; color: #b71c1c; font-size: 12px; padding: 3px 10px; border-radius: 10px; margin: 3px 6px 3px 0; }
+  .btn { padding: 8px 18px; background: #2d5a8e; color: #fff; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .btn.green { background: #1e8e3e; }
+  .btn:disabled { background: #9db3c8; cursor: not-allowed; }
+  pre.notes { white-space: pre-wrap; font-size: 14px; line-height: 1.9; color: #333; background: #f7f9fb; padding: 14px; border-radius: 8px; }
+  .src-tag { font-size: 12px; color: #888; margin-left: 10px; }
+  .row2 { display: flex; gap: 16px; flex-wrap: wrap; }
+  .row2 > div { flex: 1; min-width: 300px; }
+  #noShow { color: #b71c1c; font-size: 13px; line-height: 1.8; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🐧 机房 AI 助教 · 教师端</div>
+  <div><span id="whoami"></span>　<a href="login.html" onclick="localStorage.clear()">退出</a></div>
+</header>
+<div class="main">
+  <div class="cards" id="cards"></div>
+  <div class="task-tabs" id="tabs"></div>
+
+  <section>
+    <h3>提交明细（每个学生取最新一次）</h3>
+    <table id="subTable"><thead><tr><th>学生</th><th>座位/机位</th><th>通过</th><th>状态</th><th>最近提交时间</th></tr></thead><tbody></tbody></table>
+    <div id="noShow"></div>
+  </section>
+
+  <div class="row2">
+    <section>
+      <h3>常见错误聚类（AI 汇总）</h3>
+      <div id="errChips"><span style="color:#999;font-size:13px">暂无数据</span></div>
+    </section>
+    <section>
+      <h3>课堂讲评稿 <span class="src-tag" id="notesSrc"></span></h3>
+      <button class="btn green" onclick="genNotes()">✨ 一键生成讲评稿</button>
+      <pre class="notes" id="notes" style="margin-top:12px; display:none"></pre>
+    </section>
+  </div>
+</div>
+<script>
+const TOKEN = localStorage.getItem('jat_token');
+const HEADERS = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN };
+document.getElementById('whoami').textContent = '你好，' + localStorage.getItem('jat_name');
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { headers: HEADERS, ...opts });
+  if (r.status === 401) { localStorage.clear(); location.href = 'login.html'; throw new Error('登录过期'); }
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || '请求失败');
+  return d;
+}
+
+let summary = [], curTaskId = null;
+
+async function loadSummary() {
+  summary = (await api('/api/teacher/summary')).tasks;
+  const totalSub = summary.reduce((a, t) => a + t.submitted, 0);
+  const totalFull = summary.reduce((a, t) => a + t.fullPass, 0);
+  const classSize = summary.length ? summary[0].classSize : 0;
+  const notSub = summary.reduce((a, t) => a + t.notSubmitted.length, 0);
+  document.getElementById('cards').innerHTML = `
+    <div class="card"><div class="num">${classSize}</div><div class="lbl">全班人数</div></div>
+    <div class="card"><div class="num">${totalSub}</div><div class="lbl">累计提交人次</div></div>
+    <div class="card"><div class="num">${totalFull}</div><div class="lbl">全部通过人次</div></div>
+    <div class="card warn"><div class="num">${notSub}</div><div class="lbl">未提交人次（所有任务合计）</div></div>`;
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  summary.forEach(t => {
+    const s = document.createElement('div');
+    s.className = 'tab' + (t.taskId === curTaskId ? ' active' : '');
+    s.textContent = `${t.title}（${t.submitted}/${t.classSize}）`;
+    s.onclick = () => { curTaskId = t.taskId; loadSummary(); };
+    tabs.appendChild(s);
+  });
+  if (curTaskId === null && summary.length) curTaskId = summary[0].taskId;
+  renderDetail();
+}
+
+function renderDetail() {
+  const t = summary.find(x => x.taskId === curTaskId);
+  if (!t) return;
+  // 错误聚类
+  const chips = document.getElementById('errChips');
+  chips.innerHTML = t.commonErrors.length
+    ? t.commonErrors.map(e => `<span class="err-chip">${e.type} × ${e.count}</span>`).join('')
+    : '<span style="color:#1e8e3e;font-size:13px">暂无典型错误，全班完成情况良好</span>';
+  // 明细表
+  loadSubTable(t.taskId);
+}
+
+async function loadSubTable(taskId) {
+  const { submissions } = await api('/api/teacher/submissions?taskId=' + taskId);
+  const tb = document.querySelector('#subTable tbody');
+  if (!submissions.length) {
+    tb.innerHTML = '';
+    document.getElementById('noShow').textContent = '本任务还没有学生提交。';
+    return;
+  }
+  document.getElementById('noShow').textContent = '';
+  const t = summary.find(x => x.taskId === taskId);
+  const notSubSet = new Set(t.notSubmitted);
+  let rows = submissions.map(s =>
+    `<tr><td>${s.display_name}</td><td>${s.seat_no}</td><td>${s.passed}/${s.total}</td>` +
+    `<td><span class="pill ${s.passed === s.total ? 'p-ok' : 'p-part'}">${s.passed === s.total ? '全部通过' : '部分通过'}</span></td>` +
+    `<td>${s.created_at}</td></tr>`).join('');
+  if (notSubSet.size) {
+    rows += `<tr><td colspan="5" style="color:#b71c1c">未提交：${[...notSubSet].join('、')}</td></tr>`;
+  }
+  tb.innerHTML = rows;
+}
+
+async function genNotes() {
+  const btn = document.querySelector('.btn.green');
+  btn.disabled = true; btn.textContent = '生成中…';
+  try {
+    const d = await api('/api/teacher/lecture-notes', {
+      method: 'POST', body: JSON.stringify({ taskId: curTaskId })
+    });
+    const pre = document.getElementById('notes');
+    pre.style.display = 'block';
+    pre.textContent = d.notes;
+    document.getElementById('notesSrc').textContent = '（来源：' + d.source + '）';
+  } catch (e) { alert(e.message); }
+  btn.disabled = false; btn.textContent = '✨ 一键生成讲评稿';
+}
+
+loadSummary();
+setInterval(() => { if (!document.hidden) loadSummary().catch(() => {}); }, 15000); // 15 秒自动刷新看板
+</script>
+</body>
+</html>

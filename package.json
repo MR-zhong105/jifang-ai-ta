@@ -1,0 +1,17 @@
+{
+  "name": "jifang-ai-ta",
+  "version": "1.0.0",
+  "description": "机房 AI 助教 —— 大班额 Python 课堂即时反馈系统（教师 AI 应用大赛参赛作品）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3"
+  }
+}

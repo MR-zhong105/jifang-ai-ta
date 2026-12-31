@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>机房 AI 助教</title></head>
+<body>
+<script>
+  const role = localStorage.getItem('jat_role');
+  if (!localStorage.getItem('jat_token')) location.href = 'login.html';
+  else location.href = role === 'teacher' ? 'teacher.html' : 'student.html';
+</script>
+</body>
+</html>
